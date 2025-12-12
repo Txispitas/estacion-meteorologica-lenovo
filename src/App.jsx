@@ -2,55 +2,139 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   Cloud, CloudRain, Sun, Wind, Droplets, Maximize, 
   CloudSnow, CloudLightning, Settings, Image as ImageIcon, X,
-  Bell, Radio, Play, Square, Volume2, Signal, Pause, Power, ExternalLink, AlertTriangle, RefreshCw, Layers, CheckCircle, MapPin, Search, Navigation, ArrowUp, ArrowDown, Gauge, ChevronDown, Moon, FileAudio, Calendar, RotateCcw
+  Bell, Radio, Play, Square, Volume2, Signal, Pause, Power, ExternalLink, AlertTriangle, RefreshCw, Layers, CheckCircle, MapPin, Search, Navigation, ArrowUp, ArrowDown, Gauge, ChevronDown, Moon, FileAudio, Calendar, RotateCcw, StickyNote, Plus, Trash2, Clock, Check, Edit3, Save, Archive, Clock3
 } from 'lucide-react';
 
 // ==========================================
 // 1. CONSTANTES Y CONFIGURACIÓN
 // ==========================================
 
-// GALERÍA AMPLIADA (12 FOTOS)
-const DEFAULT_IMAGES = [
-  "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80",
-  "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80",
-  "https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80",
-  "https://images.unsplash.com/photo-1501854140884-074cf2b2c3af?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80",
-  "https://images.unsplash.com/photo-1534088568595-a066f410bcda?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80",
-  "https://images.unsplash.com/photo-1469474968028-56623f02e42e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80",
-  "https://images.unsplash.com/photo-1506744038136-46273834b3fb?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80",
-  "https://images.unsplash.com/photo-1475924156734-496f6cac6ec1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80",
-  "https://images.unsplash.com/photo-1433086966358-54859d0ed716?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80",
-  "https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80",
-  "https://images.unsplash.com/photo-1493246507139-91e8fad9978e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80",
-  "https://images.unsplash.com/photo-1502082553048-f009c37129b9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80"
+const NOTE_COLORS = [
+  { name: 'yellow', bg: 'bg-yellow-200', text: 'text-yellow-900', border: 'border-yellow-400/50', placeholder: 'placeholder-yellow-700/30' },
+  { name: 'blue', bg: 'bg-cyan-200', text: 'text-cyan-900', border: 'border-cyan-400/50', placeholder: 'placeholder-cyan-700/30' },
+  { name: 'pink', bg: 'bg-pink-200', text: 'text-pink-900', border: 'border-pink-400/50', placeholder: 'placeholder-pink-700/30' },
+  { name: 'green', bg: 'bg-green-200', text: 'text-green-900', border: 'border-green-400/50', placeholder: 'placeholder-green-700/30' }
 ];
+
+const SEASONAL_IMAGES = {
+  winter: [
+    "https://images.unsplash.com/photo-1483664852095-d6cc6870705d?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1517299321609-52687d1bc55a?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1457269449834-928af6406ed3?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1476820865390-c52aeebb9891?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1544837339-21b92040b2cb?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1489674267075-cee793167910?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1516431883659-655d41c09bf9?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1518182170546-0766ce6fec93?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1477601263568-180e2c6d046e?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1551524559-8af4e6624178?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1548777123-e216912df7d8?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1485594050903-8e8ee532298a?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1518022525094-218670c9b74b?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1484313544071-4d6d46b278bc?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1519865885898-a54a6f2c7dad?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1455156218388-5e61b74ef3ac?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1486496146582-9ffcd0b2b2b7?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1542601098-8fc114e148e2?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1520627993077-447a1bc751d9?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1418985991508-e47386d96a71?auto=format&fit=crop&w=1600&q=80"
+  ],
+  spring: [
+    "https://images.unsplash.com/photo-1490750967868-bcdf92dd212b?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1462275646964-a0e338679c17?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1470240731273-7821a6eeb6bd?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1522748906645-95d8adfd52c7?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1506898144207-6477d94f2d3d?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1434937173372-96425712e2eb?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1470770903676-69b98201ea1c?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1501630834273-4b5604d2ee31?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1490604001847-b712b0c2f967?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1528565257322-7907b4899c92?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1497250681960-ef046c08a56e?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1533234977464-969d7830b063?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1500964757637-c85e8a162699?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1508197149814-0c0255a9339d?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1526344966-89049886b28d?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1558282717-368d40d9939e?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1520962889616-a567d1b32d26?auto=format&fit=crop&w=1600&q=80"
+  ],
+  summer: [
+    "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1473496169904-658ba7c44d8a?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1501426026826-31c6674bea5f?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1468413253725-0d5181091126?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1520645521318-f03a712f076f?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1533371452382-d45a9da51ad0?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1562664348-2182b3712081?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1523712999610-f77fbcfc3843?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1437482078695-73f5ca6c96e2?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1534096210335-a3b961613bb5?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1494548162494-384bba4ab999?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1528183429752-a97d0bf99b5a?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1530281700549-e82e7bf110d6?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1496062031456-07b8f162a322?auto=format&fit=crop&w=1600&q=80"
+  ],
+  autumn: [
+    "https://images.unsplash.com/photo-1507783548227-544c3b8bc260?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1477414348463-c0eb7f1359b6?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1508264165352-258db2ebd59b?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1476483567836-39df900b3e77?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1509565840034-3c385bbe6451?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1489659639091-8b687bc4386e?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1504221507732-5246c045949b?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1453791052107-5c843da62d97?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1502219422320-9ca47798b75b?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1517480447817-c740dc1d24f1?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1509560830495-7d8d21b7774d?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1485627658391-1365e4e0dbfe?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1512595083421-128c65f87483?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1498579482633-14f762dd79d1?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1542359549-29961726ee01?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1511192336575-5a79af67a629?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1503788311183-542557cd49b0?auto=format&fit=crop&w=1600&q=80", 
+    "https://images.unsplash.com/photo-1482015527294-7c8203ad9872?auto=format&fit=crop&w=1600&q=80"
+  ]
+};
 
 const RADIOS_XML_URL = "https://www.dropbox.com/scl/fi/6g2oybxzpg6n14yf0npxg/linksradios.xml?rlkey=hhmm8su5pux12xp3x9ntdevuj&st=ghtuckj0&dl=1";
 const IMAGES_XML_URL = "https://www.dropbox.com/scl/fi/9hmotdxbjdnadl9a56kck/fondos.xml?rlkey=fvsho46ok5gbk0xtfd7eqj97a&st=ifpmpfeq&dl=1";
 const SOUNDS_XML_URL = "https://www.dropbox.com/scl/fi/hkbqy6avwxhx08wrvb5zz/sonidos.xml?rlkey=yetcc8q3kfnjy3may1sk0awcg&st=mg8j14fs&dl=1";
 
 const DEFAULT_ALARM_SOUNDS = [
-  { name: "Pitido Digital", url: "https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg" },
-  { name: "Agua Relajante", url: "https://actions.google.com/sounds/v1/relaxing/river_sounds.ogg" }
+  { name: "Alarma Digital", url: "https://assets.mixkit.co/active_storage/sfx/995/995-preview.mp3" }, 
+  { name: "Campana Suave", url: "https://assets.mixkit.co/active_storage/sfx/1004/1004-preview.mp3" }
 ];
 
-// ESTACIONES POR DEFECTO
-// CORREGIDO: Enlace MP3 y SIN forceExternal
 const INITIAL_STATIONS = [
   { 
     name: "Radio Popular", 
     url: "https://stream.mediasector.es/listen/radio_popular/radiopopular.mp3", 
     genre: "Herri Irratia Bilbao", 
     logo: "https://www.dropbox.com/scl/fi/ec32q7bvksi6owp2is41x/Radio-popular.jpg?rlkey=xg9feos4cechw0lkke4y972gq&st=6g7uulws&dl=1"
-    // forceExternal ELIMINADO
   },
   { name: "Rock FM", url: "https://rockfm-cope-rrcast.flumotion.com/cope/rockfm-low.mp3", genre: "Rock Clásico", logo: "https://www.dropbox.com/scl/fi/v42r0mvbneeefwdj5ssiu/Rock-FM.jpg?rlkey=uotl9msutnuz7apy06y527s4c&st=lwbvq50m&dl=1" },
   { name: "Cadena 100", url: "https://cadena100-cope-rrcast.flumotion.com/cope/cadena100-low.mp3", genre: "La mejor variedad", logo: "https://www.dropbox.com/scl/fi/6gaia8ed1q30otf48zi46/Cadena-100.jpg?rlkey=vx4xpii74lz2ir0tg35f3ui5b&st=rwfpkhuj&dl=1" },
-  { name: "Kiss FM", url: "https://kissfm.kissfmradio.cires21.com/kissfm.mp3", genre: "Lo mejor de los 80 y 90", logo: "https://www.dropbox.com/scl/fi/nvlr5gtz1y7gm4frfahm2/Kiss-FM.jpg?rlkey=cd2bjgkn9yu9goo4xq50wniid&st=x60cunwo&dl=1" }
+  { 
+    name: "Kiss FM", 
+    url: "https://kissfm.kissfmradio.cires21.com/kissfm.mp3", 
+    genre: "Lo mejor de los 80 y 90", 
+    logo: "https://www.dropbox.com/scl/fi/nvlr5gtz1y7gm4frfahm2/Kiss-FM.jpg?rlkey=cd2bjgkn9yu9goo4xq50wniid&st=x60cunwo&dl=1"
+  }
 ];
 
 // ==========================================
-// 2. FUNCIONES AUXILIARES
+// 2. FUNCIONES AUXILIARES (COMPATIBILIDAD)
 // ==========================================
 
 const convertDropboxUrl = (url) => {
@@ -62,6 +146,28 @@ const convertDropboxUrl = (url) => {
     return newUrl; 
   }
   return url;
+};
+
+// Polyfill simple para Fetch en Android 4.4 usando XMLHttpRequest
+const legacyFetch = (url) => {
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('GET', url);
+        xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) {
+                resolve({
+                    ok: true,
+                    status: xhr.status,
+                    text: () => Promise.resolve(xhr.responseText),
+                    json: () => Promise.resolve(JSON.parse(xhr.responseText))
+                });
+            } else {
+                reject(new Error(xhr.statusText));
+            }
+        };
+        xhr.onerror = () => reject(new Error('Network Error'));
+        xhr.send();
+    });
 };
 
 const safeLocalStorage = {
@@ -107,6 +213,18 @@ const getWeekNumber = (d) => {
     return Math.ceil(( ( (d - yearStart) / 86400000) + 1)/7);
 };
 
+const getSeason = () => {
+  const month = new Date().getMonth(); // 0 = Enero, 11 = Diciembre
+  // Invierno: Diciembre, Enero, Febrero
+  if (month === 11 || month <= 1) return 'winter';
+  // Primavera: Marzo, Abril, Mayo
+  if (month >= 2 && month <= 4) return 'spring';
+  // Verano: Junio, Julio, Agosto
+  if (month >= 5 && month <= 7) return 'summer';
+  // Otoño: Septiembre, Octubre, Noviembre
+  return 'autumn';
+};
+
 const WeatherIcon = ({ type, className }) => {
     switch (type) {
       case 'sun': return <Sun className={className} />;
@@ -136,7 +254,9 @@ export default function App() {
 
   // Imágenes
   const [images, setImages] = useState(() => {
-    return [...DEFAULT_IMAGES].sort(() => Math.random() - 0.5);
+    const currentSeason = getSeason();
+    const seasonImages = SEASONAL_IMAGES[currentSeason];
+    return [...seasonImages].sort(() => Math.random() - 0.5);
   }); 
   const [customImages, setCustomImages] = useState([]); 
   const [usingCustomImages, setUsingCustomImages] = useState(false); 
@@ -147,21 +267,55 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [showAlarmModal, setShowAlarmModal] = useState(false);
   const [showRadioModal, setShowRadioModal] = useState(false);
+  const [showNotesModal, setShowNotesModal] = useState(false);
   
-  // Clima
   const [weather, setWeather] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   
-  // Alarma
-  const [alarmTime, setAlarmTime] = useState(() => safeLocalStorage.getItem('alarmTime') || "07:00");
-  const [alarmEnabled, setAlarmEnabled] = useState(() => safeLocalStorage.getItem('alarmEnabled') === 'true');
-  const [alarmType, setAlarmType] = useState(() => safeLocalStorage.getItem('alarmType') || 'sound');
-  const [alarmStationName, setAlarmStationName] = useState(() => safeLocalStorage.getItem('alarmStationName') || INITIAL_STATIONS[1].name);
-  const [alarmSoundUrl, setAlarmSoundUrl] = useState(() => safeLocalStorage.getItem('alarmSoundUrl') || DEFAULT_ALARM_SOUNDS[0].url);
-  const [isRinging, setIsRinging] = useState(false);
+  // Notas
+  const [notes, setNotes] = useState(() => {
+    const saved = safeLocalStorage.getItem('notesList');
+    if (saved) {
+      try { return JSON.parse(saved); } catch (e) {}
+    }
+    const oldNote = safeLocalStorage.getItem('userNotes');
+    if (oldNote) {
+      return [{ id: Date.now(), text: oldNote, date: "", time: "", color: "yellow" }];
+    }
+    return [];
+  });
+  const [triggeredNote, setTriggeredNote] = useState(null);
+  const [editingNoteId, setEditingNoteId] = useState(null); 
+  const [noteInteractionStep, setNoteInteractionStep] = useState('alert');
+
+  // Alarmas
+  const [alarms, setAlarms] = useState(() => {
+    const saved = safeLocalStorage.getItem('alarms');
+    if (saved) {
+      try { return JSON.parse(saved); } catch (e) { console.error("Error parsing alarms", e); }
+    }
+    const legacyTime = safeLocalStorage.getItem('alarmTime') || "07:00";
+    const legacyEnabled = safeLocalStorage.getItem('alarmEnabled') === 'true';
+    const legacyType = safeLocalStorage.getItem('alarmType') || 'sound';
+    const legacyStation = safeLocalStorage.getItem('alarmStationName') || "Radio Popular";
+    const legacySound = safeLocalStorage.getItem('alarmSoundUrl') || DEFAULT_ALARM_SOUNDS[0].url;
+    
+    return [{
+      id: Date.now(),
+      time: legacyTime,
+      enabled: legacyEnabled,
+      type: legacyType,
+      station: legacyStation,
+      soundUrl: legacySound
+    }];
+  });
+
+  const [ringingAlarm, setRingingAlarm] = useState(null); 
   const [isTestingSound, setIsTestingSound] = useState(false);
-  
+  const [activeAlarmCount, setActiveAlarmCount] = useState(0);
+  const [nextAlarmTime, setNextAlarmTime] = useState(null);
+
   // Brillo
   const [brightness, setBrightness] = useState(100);
   const [schedEnabled, setSchedEnabled] = useState(() => safeLocalStorage.getItem('schedEnabled') === 'true');
@@ -198,12 +352,38 @@ export default function App() {
   const fileInputRef = useRef(null);
   const audioRef = useRef(null);
   const radioRef = useRef(null);
+  const noteAudioRef = useRef(null); 
   const externalWindowRef = useRef(null);
 
-  // --- EFECTO VÚMETRO ---
+  // Audio Helper
+  const unlockAudio = () => {
+    if (noteAudioRef.current) {
+        if (!noteAudioRef.current.src) {
+           noteAudioRef.current.src = DEFAULT_ALARM_SOUNDS[0].url;
+        }
+        noteAudioRef.current.play().catch(() => {}).finally(() => {
+            noteAudioRef.current.pause();
+            noteAudioRef.current.currentTime = 0;
+        });
+    }
+  };
+
+  const handleImageError = (badUrl) => {
+    const currentSeason = getSeason();
+    const backupPool = SEASONAL_IMAGES[currentSeason]; 
+    setImages((prevImages) => {
+      const replacement = backupPool.find(img => !prevImages.includes(img) && img !== badUrl);
+      if (replacement) {
+         return prevImages.map(img => img === badUrl ? replacement : img);
+      } else {
+         return prevImages.filter((img) => img !== badUrl);
+      }
+    });
+  };
+
   useEffect(() => {
     let interval;
-    if (radioPlaying && !radioError) {
+    if (radioPlaying) {
       interval = setInterval(() => {
         setVizLevels([
           Math.floor(Math.random() * 80) + 20,
@@ -216,9 +396,8 @@ export default function App() {
       setVizLevels([10, 10, 10, 10]);
     }
     return () => clearInterval(interval);
-  }, [radioPlaying, radioError]);
+  }, [radioPlaying]);
 
-  // --- LOGICA DE ESCALADO ---
   useEffect(() => {
     const handleResize = () => {
       const targetWidth = 1280;
@@ -233,46 +412,184 @@ export default function App() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // --- LOGICA DE NEGOCIO ---
+  const saveNotes = (newNotes) => {
+    setNotes(newNotes);
+    safeLocalStorage.setItem('notesList', JSON.stringify(newNotes));
+  };
+
+  const addNote = () => {
+    unlockAudio();
+    const newNote = {
+      id: Date.now(),
+      text: "",
+      date: "",
+      time: "",
+      color: "yellow"
+    };
+    const updatedNotes = [...notes, newNote];
+    saveNotes(updatedNotes);
+    setEditingNoteId(newNote.id); 
+  };
+
+  const deleteNote = (id) => {
+    saveNotes(notes.filter(n => n.id !== id));
+    if (editingNoteId === id) setEditingNoteId(null);
+  };
+
+  const updateNote = (id, field, value) => {
+    unlockAudio();
+    const newNotes = notes.map(n => {
+      if (n.id === id) return { ...n, [field]: value };
+      return n;
+    });
+    saveNotes(newNotes);
+  };
+
+  const clearNoteSchedule = (id) => {
+    const newNotes = notes.map(n => {
+      if (n.id === id) return { ...n, date: '', time: '' };
+      return n;
+    });
+    saveNotes(newNotes);
+  };
+
+  const playNoteSound = () => {
+      if (noteAudioRef.current) {
+          noteAudioRef.current.src = DEFAULT_ALARM_SOUNDS[0].url; 
+          noteAudioRef.current.volume = 1.0;
+          noteAudioRef.current.loop = true;
+          noteAudioRef.current.play().catch(e => console.log("Audio play failed (autoplay block?)", e));
+      }
+  };
+
+  const stopNoteSound = () => {
+      if (noteAudioRef.current) {
+          noteAudioRef.current.pause();
+          noteAudioRef.current.currentTime = 0;
+      }
+  };
+
+  const snoozeNote = () => {
+    stopNoteSound(); 
+    if (!triggeredNote) return;
+    const now = new Date();
+    now.setMinutes(now.getMinutes() + 5);
+    
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const dateStr = `${year}-${month}-${day}`;
+    // Usar slice para asegurar formato HH:MM
+    const timeStr = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: false }).slice(0, 5);
+
+    updateNote(triggeredNote.id, 'date', dateStr);
+    updateNote(triggeredNote.id, 'time', timeStr);
+    setTriggeredNote(null);
+    setNoteInteractionStep('alert'); 
+  };
+
+  const handleUnderstood = () => {
+    stopNoteSound(); 
+    setNoteInteractionStep('decision');
+  };
+
+  const keepNote = () => {
+    stopNoteSound(); 
+    setTriggeredNote(null);
+    setNoteInteractionStep('alert');
+  };
+
+  const discardNote = () => {
+    stopNoteSound(); 
+    if (triggeredNote) {
+        deleteNote(triggeredNote.id);
+    }
+    setTriggeredNote(null);
+    setNoteInteractionStep('alert');
+  };
+
+  const saveAlarms = (newAlarms) => {
+    setAlarms(newAlarms);
+    safeLocalStorage.setItem('alarms', JSON.stringify(newAlarms));
+    
+    const activeAlarms = newAlarms.filter(a => a.enabled);
+    setActiveAlarmCount(activeAlarms.length);
+    if(activeAlarms.length > 0) {
+        const sorted = [...activeAlarms].sort((a,b) => a.time.localeCompare(b.time));
+        setNextAlarmTime(sorted[0].time);
+    } else {
+        setNextAlarmTime(null);
+    }
+  };
+
+  const addAlarm = () => {
+    const newAlarm = {
+        id: Date.now(),
+        time: "08:00",
+        enabled: true,
+        type: 'sound',
+        station: stations[0].name,
+        soundUrl: DEFAULT_ALARM_SOUNDS[0].url
+    };
+    saveAlarms([...alarms, newAlarm]);
+  };
+
+  const deleteAlarm = (id) => {
+    saveAlarms(alarms.filter(a => a.id !== id));
+  };
+
+  const updateAlarm = (id, field, value) => {
+    const newAlarms = alarms.map(a => {
+        if (a.id === id) return { ...a, [field]: value };
+        return a;
+    });
+    saveAlarms(newAlarms);
+  };
 
   const handleAutoDetectLocation = async () => {
       setIsSearching(true);
       try {
-        const response = await fetch('https://ipwho.is/');
+        const response = await legacyFetch('https://get.geojs.io/v1/ip/geo.json');
         const data = await response.json();
-        if (data.success) {
-            const newCoords = { lat: data.latitude, lon: data.longitude };
-            const cityName = data.city || "Ubicación WiFi";
-            setCoords(newCoords);
-            setLocationName(cityName);
-            safeLocalStorage.setItem('locLat', newCoords.lat);
-            safeLocalStorage.setItem('locLon', newCoords.lon);
-            safeLocalStorage.setItem('locName', cityName);
-            setIsSearching(false);
-            setShowSettings(false);
-        } else {
-            throw new Error("Fallo IP");
-        }
+        const newCoords = { lat: parseFloat(data.latitude), lon: parseFloat(data.longitude) };
+        const cityName = data.city || "Ubicación Red";
+        setCoords(newCoords);
+        setLocationName(cityName);
+        safeLocalStorage.setItem('locLat', newCoords.lat);
+        safeLocalStorage.setItem('locLon', newCoords.lon);
+        safeLocalStorage.setItem('locName', cityName);
+        setIsSearching(false);
+        setShowSettings(false);
       } catch (err) {
-          if (navigator.geolocation) {
-              navigator.geolocation.getCurrentPosition(
-                  (pos) => {
-                      const newCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
-                      setCoords(newCoords);
-                      setLocationName("Ubicación GPS");
-                      safeLocalStorage.setItem('locLat', newCoords.lat);
-                      safeLocalStorage.setItem('locLon', newCoords.lon);
-                      safeLocalStorage.setItem('locName', "Ubicación GPS");
-                      setIsSearching(false);
-                      setShowSettings(false);
-                  },
-                  () => { alert("No se pudo detectar ubicación."); setIsSearching(false); },
-                  { timeout: 5000 }
-              );
+        alert("Error ubicación automática: " + err.message);
+        setIsSearching(false);
+      }
+  };
+
+  const handleSearchLocation = async () => {
+      if (!searchQuery.trim()) return;
+      setIsSearching(true);
+      try {
+          const response = await legacyFetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(searchQuery)}&count=1&language=es&format=json`);
+          const data = await response.json();
+          if (data.results && data.results.length > 0) {
+              const result = data.results[0];
+              const newCoords = { lat: result.latitude, lon: result.longitude };
+              setCoords(newCoords);
+              setLocationName(result.name);
+              safeLocalStorage.setItem('locLat', result.latitude);
+              safeLocalStorage.setItem('locLon', result.longitude);
+              safeLocalStorage.setItem('locName', result.name);
+              setSearchQuery(""); 
+              setShowSettings(false); 
           } else {
-              alert("No se pudo detectar ubicación.");
-              setIsSearching(false);
+              alert("Ubicación no encontrada.");
           }
+      } catch (e) {
+          console.error("Error geocoding:", e);
+          alert("Error de conexión al buscar.");
+      } finally {
+          setIsSearching(false);
       }
   };
 
@@ -319,12 +636,11 @@ export default function App() {
   const fetchStationsData = async () => {
     setIsUpdatingRadios(true);
     try {
-      const response = await fetch(`${convertDropboxUrl(RADIOS_XML_URL)}&t=${new Date().getTime()}`);
+      const response = await legacyFetch(`${convertDropboxUrl(RADIOS_XML_URL)}&t=${new Date().getTime()}&r=${Math.random()}`);
       if (!response.ok) throw new Error("Error XML Radios");
       const text = await response.text();
       const parser = new DOMParser();
       const xmlDoc = parser.parseFromString(text, "text/xml");
-      
       const stationTags = xmlDoc.getElementsByTagName("station");
       if (stationTags.length > 0) {
         const newStations = [];
@@ -333,7 +649,6 @@ export default function App() {
           const url = stationTags[i].getAttribute("url");
           const logo = stationTags[i].getAttribute("logo");
           const isExternal = stationTags[i].getAttribute("external") === "true";
-          
           if (name && url) {
             newStations.push({
               name: name,
@@ -346,15 +661,6 @@ export default function App() {
         if (newStations.length > 0) {
           setStations(newStations);
         }
-      } else {
-        const links = xmlDoc.getElementsByTagName("link");
-        const newLogos = {};
-        for (let i = 0; i < links.length; i++) {
-          const id = links[i].getAttribute("id") || links[i].getAttribute("name");
-          const url = links[i].textContent.trim();
-          if (id && url) newLogos[id] = url;
-        }
-        setStations(prev => prev.map(s => newLogos[s.name] ? { ...s, logo: newLogos[s.name] } : s));
       }
     } catch (err) {
       console.error("Error cargando radios XML:", err);
@@ -366,8 +672,7 @@ export default function App() {
   const fetchAlarmSounds = async () => {
     if (!SOUNDS_XML_URL) return;
     try {
-      const response = await fetch(convertDropboxUrl(SOUNDS_XML_URL));
-      if (!response.ok) throw new Error("Error XML Sonidos");
+      const response = await legacyFetch(convertDropboxUrl(SOUNDS_XML_URL));
       const text = await response.text();
       const parser = new DOMParser();
       const xmlDoc = parser.parseFromString(text, "text/xml");
@@ -380,7 +685,6 @@ export default function App() {
       }
       if (newSounds.length > 0) {
           setCustomSounds(newSounds);
-          if (!newSounds.find(s => s.url === alarmSoundUrl)) setAlarmSoundUrl(newSounds[0].url);
       }
     } catch (err) {}
   };
@@ -390,8 +694,7 @@ export default function App() {
     setIsUpdatingImages(true);
     setXmlStatusMsg("Conectando...");
     try {
-      const response = await fetch(convertDropboxUrl(IMAGES_XML_URL));
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const response = await legacyFetch(convertDropboxUrl(IMAGES_XML_URL));
       const text = await response.text();
       const parser = new DOMParser();
       const xmlDoc = parser.parseFromString(text, "text/xml");
@@ -408,13 +711,15 @@ export default function App() {
         setUsingCustomImages(true);
         setXmlStatusMsg(`¡OK! ${newImages.length} fotos.`);
       } else { throw new Error(); }
-    } catch (err) { setXmlStatusMsg("Error al cargar XML."); } 
+    } catch (err) { setXmlStatusMsg("Error XML."); } 
     finally { setTimeout(() => setIsUpdatingImages(false), 500); }
   };
 
   const toggleImageSource = () => {
     if (usingCustomImages) {
-      setImages(DEFAULT_IMAGES);
+      const currentSeason = getSeason();
+      const seasonImages = SEASONAL_IMAGES[currentSeason];
+      setImages([...seasonImages].sort(() => Math.random() - 0.5));
       setUsingCustomImages(false);
       setCurrentImageIndex(0);
       setXmlStatusMsg(""); 
@@ -429,59 +734,6 @@ export default function App() {
       }
     }
     setShowSettings(false); 
-  };
-
-  const handleSearchLocation = async () => {
-      if (!searchQuery.trim()) return;
-      setIsSearching(true);
-      try {
-          const response = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(searchQuery)}&count=1&language=es&format=json`);
-          const data = await response.json();
-          if (data.results && data.results.length > 0) {
-              const result = data.results[0];
-              const newCoords = { lat: result.latitude, lon: result.longitude };
-              setCoords(newCoords);
-              setLocationName(result.name);
-              safeLocalStorage.setItem('locLat', result.latitude);
-              safeLocalStorage.setItem('locLon', result.longitude);
-              safeLocalStorage.setItem('locName', result.name);
-              setSearchQuery(""); 
-              setShowSettings(false); 
-          } else {
-              alert("No se encontró ninguna ubicación con ese código o nombre.");
-          }
-      } catch (e) {
-          console.error("Error geocoding:", e);
-          alert("Error al buscar la ubicación.");
-      } finally {
-          setIsSearching(false);
-      }
-  };
-
-  const handleUseGPS = () => {
-      setIsSearching(true);
-      if (navigator.geolocation) {
-          navigator.geolocation.getCurrentPosition(
-              (pos) => {
-                  const newCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
-                  setCoords(newCoords);
-                  setLocationName("Ubicación Actual");
-                  safeLocalStorage.setItem('locLat', newCoords.lat);
-                  safeLocalStorage.setItem('locLon', newCoords.lon);
-                  safeLocalStorage.setItem('locName', "Ubicación Actual");
-                  setIsSearching(false);
-                  setShowSettings(false);
-              },
-              (err) => {
-                  console.error(err);
-                  alert("No se pudo obtener la ubicación GPS.");
-                  setIsSearching(false);
-              }
-          );
-      } else {
-          alert("Tu navegador no soporta GPS.");
-          setIsSearching(false);
-      }
   };
   
   const handleImageUpload = (event) => {
@@ -506,24 +758,59 @@ export default function App() {
     fetchAlarmSounds();
     updateBrightness();
     if (!safeLocalStorage.getItem('locLat')) handleAutoDetectLocation();
+    
+    const activeAlarms = alarms.filter(a => a.enabled);
+    setActiveAlarmCount(activeAlarms.length);
+    if(activeAlarms.length > 0) {
+        const sorted = [...activeAlarms].sort((a,b) => a.time.localeCompare(b.time));
+        setNextAlarmTime(sorted[0].time);
+    }
   }, []);
 
   useEffect(() => {
     const timer = setInterval(() => {
       const now = new Date();
       setTime(now);
-      if (alarmEnabled && !isRinging) {
-        const currentTimeString = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-        if (currentTimeString === alarmTime && now.getSeconds() === 0) {
-          triggerAlarm();
+      
+      const currentTimeString = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: false }).slice(0, 5);
+      
+      // CHEQUEO DE ALARMAS
+      if (!ringingAlarm) {
+        const alarmTriggered = alarms.find(a => a.enabled && a.time === currentTimeString);
+        if (alarmTriggered && now.getSeconds() === 0) {
+          triggerAlarm(alarmTriggered);
         }
       }
+
+      // CHEQUEO DE NOTAS PROGRAMADAS
+      if (!triggeredNote) {
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const currentDateString = `${year}-${month}-${day}`;
+
+        const noteToTrigger = notes.find(n => {
+           if (n.date && n.time) {
+              return n.date === currentDateString && n.time === currentTimeString;
+           }
+           return false;
+        });
+        
+        if (noteToTrigger && now.getSeconds() === 0) {
+           setTriggeredNote(noteToTrigger);
+           setNoteInteractionStep('alert'); 
+           clearNoteSchedule(noteToTrigger.id);
+           setBrightness(dayBright); 
+           playNoteSound();
+        }
+      }
+
       if (now.getSeconds() === 0) {
           updateBrightness();
       }
     }, 1000);
     return () => clearInterval(timer);
-  }, [alarmEnabled, alarmTime, isRinging, alarmType, alarmStationName, alarmSoundUrl, schedEnabled, schedStart, schedEnd, dayBright, nightBright, brightness]);
+  }, [alarms, notes, ringingAlarm, triggeredNote, schedEnabled, schedStart, schedEnd, dayBright, nightBright, brightness]);
 
   useEffect(() => {
     if (images.length <= 1) return;
@@ -546,18 +833,19 @@ export default function App() {
     }
   };
 
-  const triggerAlarm = () => {
+  const triggerAlarm = (alarmConfig) => {
+    setRingingAlarm(alarmConfig);
     setBrightness(dayBright); 
-    setIsRinging(true);
-    if (alarmType === 'radio') {
-      const stationToPlay = stations.find(s => s.name === alarmStationName) || stations[0];
+    
+    if (alarmConfig.type === 'radio') {
+      const stationToPlay = stations.find(s => s.name === alarmConfig.station) || stations[0];
       if (currentStation?.name !== stationToPlay.name || !radioPlaying) {
           toggleRadio(stationToPlay);
       }
     } else {
       if (radioPlaying) toggleRadio(null);
       if (audioRef.current) {
-        audioRef.current.src = convertDropboxUrl(alarmSoundUrl);
+        audioRef.current.src = convertDropboxUrl(alarmConfig.soundUrl);
         audioRef.current.volume = 1.0;
         audioRef.current.load();
         audioRef.current.loop = true;
@@ -567,8 +855,8 @@ export default function App() {
   };
 
   const stopAlarm = () => {
-    setIsRinging(false);
-    if (alarmType === 'radio') {
+    setRingingAlarm(null);
+    if (ringingAlarm?.type === 'radio') {
         toggleRadio(null);
     } else {
         if (audioRef.current) {
@@ -578,20 +866,7 @@ export default function App() {
     }
   };
 
-  const saveAlarmSettings = (newTime, enabled, type, station, soundUrl) => {
-    setAlarmTime(newTime);
-    setAlarmEnabled(enabled);
-    setAlarmType(type);
-    setAlarmStationName(station);
-    setAlarmSoundUrl(soundUrl);
-    safeLocalStorage.setItem('alarmTime', newTime);
-    safeLocalStorage.setItem('alarmEnabled', enabled);
-    safeLocalStorage.setItem('alarmType', type);
-    safeLocalStorage.setItem('alarmStationName', station);
-    safeLocalStorage.setItem('alarmSoundUrl', soundUrl);
-  };
-
-  const toggleRadio = (station) => {
+  const toggleRadio = async (station) => {
     if (!radioRef.current) return;
     setRadioError(false);
 
@@ -630,13 +905,19 @@ export default function App() {
 
     setCurrentStation(station);
     setRadioPlaying(true);
-    radioRef.current.src = station.url;
-    radioRef.current.crossOrigin = "anonymous"; // INTENTO DE FIX CORS
-    radioRef.current.volume = radioVolume;
     
-    const playPromise = radioRef.current.play();
-    if (playPromise !== undefined) {
-      playPromise.then(() => console.log("Radio iniciada")).catch(error => console.error("Error radio:", error));
+    try {
+        radioRef.current.src = station.url;
+        radioRef.current.volume = radioVolume;
+        const playPromise = radioRef.current.play();
+        if (playPromise !== undefined) {
+            await playPromise;
+            console.log("Radio iniciada");
+        }
+    } catch (error) {
+        if (error.name !== 'AbortError') {
+            console.error("Error radio:", error);
+        }
     }
   };
 
@@ -647,7 +928,7 @@ export default function App() {
 
   const fetchWeather = async (lat, lon) => {
     try {
-      const response = await fetch(
+      const response = await legacyFetch(
         `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,surface_pressure&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`
       );
       const data = await response.json();
@@ -708,223 +989,356 @@ export default function App() {
   }
 
   return (
-    <div className="w-screen h-screen bg-black overflow-hidden flex items-center justify-center font-sans relative selection:bg-none">
+    <div className="w-screen h-screen bg-black overflow-hidden font-sans relative selection:bg-none">
       <audio ref={audioRef} preload="auto" onEnded={() => setIsTestingSound(false)} />
-      <audio ref={radioRef} preload="none" onError={() => setRadioError(true)} onPlaying={() => setRadioError(false)} />
+      <audio ref={radioRef} preload="none" onError={(e) => { console.error("Audio error:", e); setRadioError(true); }} onPlaying={() => setRadioError(false)} />
+      <audio ref={noteAudioRef} preload="auto" /> 
       
-      <div 
-        style={{ 
-          width: '1280px', 
-          height: '800px', 
-          transform: `scale(${scale})`,
-          transformOrigin: 'center center'
-        }}
-        className="relative bg-zinc-900 text-white overflow-hidden shadow-2xl flex-shrink-0"
-      >
-        
-        <div className="absolute inset-0 bg-black pointer-events-none transition-opacity duration-1000 z-40" style={{ opacity: (100 - brightness) / 100 }} />
+      {/* 1. GLOBAL BACKGROUND (Full Screen) - PISO BAJO */}
+      <div className="absolute inset-0 z-0">
+          {images.map((img, index) => (
+            <div key={index} className={`absolute inset-0 transition-opacity duration-1000 ${index === currentImageIndex ? 'opacity-100' : 'opacity-0'}`}>
+              <img 
+                src={img} 
+                alt="" 
+                className="absolute inset-0 w-full h-full object-cover opacity-60 scale-105" 
+                onError={() => handleImageError(img)} 
+              />
+              <img 
+                src={img} 
+                alt="Fondo" 
+                className="absolute inset-0 w-full h-full object-cover z-10"
+                onError={() => handleImageError(img)} 
+              />
+            </div>
+          ))}
+          {/* Fallback de Oscuridad para asegurar contraste en Android 4.4 */}
+          <div className="absolute inset-0 z-20 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
+      </div>
 
-        {isRinging && (
+      {/* 2. SCALED CONTENT (WIDGETS) - PISO BAJO */}
+      <div className="absolute inset-0 w-full h-full flex items-center justify-center z-10 pointer-events-none">
+          <div 
+            style={{ 
+              width: '1280px', 
+              height: '800px', 
+              transform: `scale(${scale})`,
+              transformOrigin: 'center center'
+            }}
+            className="relative w-[1280px] h-[800px] flex-shrink-0 text-white pointer-events-auto"
+          >
+            {/* --- LAYOUT DE WIDGETS (FLEXBOX REEMPLAZA GRID) --- */}
+            <div className="relative z-10 flex flex-row h-full w-full p-6 pt-6 pb-2">
+              
+              {/* COLUMNA IZQUIERDA */}
+              <div className="w-5/12 flex flex-col justify-between mb-0 h-full">
+                
+                {/* 1. Reloj */}
+                <div className="mt-[-24px]">
+                    <h1 className="text-[8rem] font-bold tracking-tighter leading-none whitespace-nowrap text-white drop-shadow-2xl">{time.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}</h1>
+                    <div className="ml-2">
+                      <p className="text-3xl font-light text-gray-200 capitalize drop-shadow-lg">{time.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+                      <p className="text-lg text-yellow-500/90 font-medium flex items-center space-x-2 mt-1 drop-shadow-md"><Calendar size={16} /> <span>Semana {getWeekNumber(time)}</span></p>
+                    </div>
+                </div>
+
+                {/* 2. Grupo de Widgets (Abajo) */}
+                <div className="flex flex-col justify-end mt-auto space-y-2">
+                  
+                  {/* Widget Radio */}
+                  {currentStation && (
+                    <div className="w-full max-w-sm h-20 mb-2">
+                      <div className="bg-black/60 p-3 rounded-2xl border border-white/10 flex items-center justify-between w-full h-full">
+                        <div className="flex items-center space-x-4 min-w-0 flex-1">
+                          <div className="relative flex-shrink-0"><img src={currentStation.logo} alt={currentStation.name} className="w-14 h-14 rounded-xl object-cover bg-white/10 shadow-lg" />{radioPlaying && !radioError && !currentStation.forceExternal && <div className="absolute inset-0 flex items-center justify-center"><div className="w-2 h-2 bg-blue-500 rounded-full absolute top-0 right-0 m-1"></div></div>}</div>
+                          <div className="flex flex-col overflow-hidden">
+                            {radioError ? <span className="text-xs font-bold text-amber-400 flex items-center space-x-1 truncate"><AlertTriangle size={12} /> <span>REQUIERE ACCIÓN</span></span> : <span className="text-[10px] text-blue-400 font-bold tracking-wider uppercase flex items-center space-x-1">{radioPlaying ? (currentStation.forceExternal ? <><ExternalLink size={10} /> <span>REPRODUCIENDO FUERA</span></> : <><Signal size={10} /> <span>EN VIVO</span></>) : <span className="text-zinc-500">PAUSADO</span>}</span>}
+                            <span className="text-lg font-bold text-white leading-tight truncate">{currentStation.name}</span>
+                          </div>
+                        </div>
+                        
+                        <div className="flex items-center space-x-2 pl-2">
+                          {!radioError && !currentStation.forceExternal && <button onClick={() => toggleRadio(currentStation)} className="p-3 bg-white/10 rounded-full text-white">{radioPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}</button>}
+                          <button onClick={() => toggleRadio(null)} className="p-3 bg-red-900/30 text-red-400 rounded-full border border-red-500/20"><Power size={20} /></button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Widget Clima (Sin Blur) */}
+                  <div className="bg-black/60 p-4 rounded-3xl border border-white/10 shadow-xl w-full max-w-sm h-52 flex flex-col justify-center mb-2">
+                    {loading ? <div className="h-full flex items-center justify-center"><p>Cargando...</p></div> : error ? <div className="h-full flex items-center justify-center text-red-300"><p>{error}</p></div> : (
+                      <>
+                        <h3 className="text-[15px] font-bold uppercase text-gray-300 mb-2 border-b border-white/10 pb-2 flex-shrink-0">EL TIEMPO EN {locationName.toUpperCase()}</h3>
+                        <div className="flex items-center justify-between w-full flex-grow">
+                          <div className="flex flex-col justify-center">
+                            <div className="flex items-center space-x-4"><span className="text-5xl font-semibold tracking-tighter">{weather.current.temp}°</span><div className="flex flex-col space-y-1"><span className="flex items-center text-red-300 text-base font-bold"><ArrowUp size={16} className="mr-1"/>{weather.current.max}°</span><span className="flex items-center text-blue-300 text-base font-bold"><ArrowDown size={16} className="mr-1"/>{weather.current.min}°</span></div></div>
+                          </div>
+                          <div className="flex flex-col items-center justify-center px-2"><Gauge size={32} className="text-green-400 mb-1 opacity-80"/><span className="text-xl font-bold text-green-100">{weather.current.pressure} <span className="text-sm">hPa</span></span></div>
+                          <div className="flex flex-col items-center mr-2"><MainWeatherIcon code={weather.current.code} className="w-10 h-10 text-yellow-400 mb-2" /><span className="block text-xs text-gray-300 font-medium text-center mb-1">{weather.current.condition}</span></div>
+                        </div>
+                        <div className="flex space-x-4 mt-4 w-full">
+                          <div className="flex-1 flex items-center justify-center space-x-3 bg-black/20 p-3 rounded-2xl">
+                            <Droplets className="text-blue-400 w-8 h-8" />
+                            <div>
+                              <p className="text-xs text-gray-400 uppercase tracking-wider">Humedad</p>
+                              <p className="text-2xl font-bold">{weather.current.humidity}<span className="text-sm font-normal">%</span></p>
+                            </div>
+                          </div>
+                          <div className="flex-1 flex items-center justify-center space-x-3 bg-black/20 p-3 rounded-2xl">
+                            <Wind className="text-gray-400 w-8 h-8" />
+                            <div>
+                              <p className="text-xs text-gray-400 uppercase tracking-wider">Viento</p>
+                              <p className="text-2xl font-bold">{weather.current.wind} <span className="text-sm font-normal">km/h</span></p>
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  {/* Widget Pronóstico (Sin Blur) */}
+                  {!loading && weather && (
+                    <div className="bg-black/60 p-3 rounded-3xl border border-white/5 shadow-2xl w-full max-w-md h-36 flex flex-col box-border">
+                      <h3 className="text-[15px] font-bold uppercase text-gray-300 mb-1 border-b border-white/10 pb-2 flex-shrink-0">PRONÓSTICO 7 DÍAS</h3>
+                      <div className="flex overflow-x-auto pb-2 justify-between space-x-4 flex-grow items-center">
+                        {weather.forecast.map((day, idx) => (
+                          <div key={idx} className="flex flex-col items-center space-y-1 min-w-[50px] flex-shrink-0"><span className="text-gray-300 capitalize text-xs font-medium">{day.day}</span><WeatherIcon type={day.icon} className="w-6 h-6 text-white" /><span className="text-lg font-bold">{day.temp}°</span></div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                </div>
+              </div>
+
+              {/* COLUMNA DERECHA (Vacía) */}
+              <div className="w-7/12 h-full"></div>
+            </div>
+          </div>
+      </div>
+
+      {/* 3. GLOBAL BRIGHTNESS OVERLAY */}
+      <div className="absolute inset-0 bg-black pointer-events-none transition-opacity duration-1000 z-[60]" style={{ opacity: (100 - brightness) / 100 }} />
+
+      {/* 4. NOTA PROGRAMADA TRIGGER (z-90) */}
+      {triggeredNote && (
+        <div className="fixed inset-0 z-[90] flex items-center justify-center p-8 bg-black/80">
+           <div className={`relative w-[70vw] max-w-2xl min-h-[50vh] ${NOTE_COLORS.find(c => c.name === triggeredNote.color)?.bg || 'bg-yellow-200'} shadow-2xl transform -rotate-1 flex flex-col p-8 rounded-sm justify-between`}>
+              <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 w-48 h-12 bg-white/40 rotate-1 shadow-sm border border-white/20"></div>
+              <div className="flex-1 font-serif text-3xl md:text-5xl leading-tight text-gray-800 whitespace-pre-wrap flex items-center justify-center text-center p-4">
+                 {triggeredNote.text}
+              </div>
+              <div className="mt-8 flex justify-center gap-4 w-full z-10">
+                 {noteInteractionStep === 'alert' ? (
+                    <>
+                        <button onClick={snoozeNote} className="flex-1 max-w-[180px] bg-white/50 text-gray-800 font-bold uppercase border-2 border-gray-400 px-6 py-3 rounded-full flex items-center justify-center gap-2"><Clock3 size={20} /> Posponer</button>
+                        <button onClick={handleUnderstood} className="flex-1 max-w-[180px] bg-gray-800 text-white font-bold uppercase border-2 border-transparent px-6 py-3 rounded-full flex items-center justify-center gap-2 shadow-lg"><Check size={20} /> Entendido</button>
+                    </>
+                 ) : (
+                    <>
+                        <button onClick={discardNote} className="flex-1 max-w-[180px] bg-red-100 text-red-800 font-bold uppercase border-2 border-red-300 px-6 py-3 rounded-full flex items-center justify-center gap-2"><Trash2 size={20} /> Eliminar</button>
+                        <button onClick={keepNote} className="flex-1 max-w-[180px] bg-green-600 text-white font-bold uppercase border-2 border-transparent px-6 py-3 rounded-full flex items-center justify-center gap-2 shadow-lg"><Archive size={20} /> Mantener</button>
+                    </>
+                 )}
+              </div>
+           </div>
+        </div>
+      )}
+
+      {/* 5. EDITOR DE NOTA GIGANTE (z-95) */}
+      {editingNoteId && (
+        <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/80 p-4">
+           {(() => {
+              const note = notes.find(n => n.id === editingNoteId);
+              if (!note) return null;
+              const colorTheme = NOTE_COLORS.find(c => c.name === note.color) || NOTE_COLORS[0];
+              const isScheduled = note.date && note.time;
+
+              return (
+                <div className={`relative w-full max-w-2xl aspect-[4/3] ${colorTheme.bg} shadow-2xl transform rotate-1 flex flex-col p-8`}>
+                    {!isScheduled && (
+                        <button onClick={() => setEditingNoteId(null)} className="absolute top-4 right-4 text-black/50 p-2 rounded-full z-20"><X size={32} /></button>
+                    )}
+                    <div className="absolute top-6 left-8 flex gap-2 z-20">
+                        {NOTE_COLORS.map(c => (
+                            <button key={c.name} onClick={() => updateNote(note.id, 'color', c.name)} className={`w-8 h-8 rounded-full ${c.bg} border-2 ${c.name === note.color ? 'border-black scale-110' : 'border-black/10'}`} />
+                        ))}
+                    </div>
+                    <textarea value={note.text} onChange={(e) => updateNote(note.id, 'text', e.target.value)} placeholder="Escribe..." className={`flex-1 w-full bg-transparent resize-none focus:outline-none font-serif text-2xl md:text-4xl text-gray-800 leading-snug mt-10 p-4 ${colorTheme.placeholder}`} autoFocus />
+                    
+                    {/* Panel de Programación Inferior (GRID 3 COLUMNAS) */}
+                    <div className={`mt-4 pt-4 border-t-2 ${colorTheme.border} flex items-center gap-4 text-gray-700`}>
+                        <button onClick={() => deleteNote(note.id)} className="p-3 text-red-500 rounded-full flex-shrink-0" title="Borrar nota"><Trash2 size={24}/></button>
+                        
+                        <div className="flex-1 flex gap-2">
+                            <div className={`flex items-center justify-center gap-2 bg-black/5 px-2 py-2 rounded-lg flex-1 ${isScheduled ? 'opacity-50' : ''}`}><Calendar size={20} className="text-black/50"/><input type="date" value={note.date} onChange={(e) => updateNote(note.id, 'date', e.target.value)} className="bg-transparent text-sm w-full"/></div>
+                            {isScheduled ? (
+                                <button onClick={() => setEditingNoteId(null)} className="flex-1 text-green-900 font-bold uppercase flex items-center justify-center gap-1 text-xs bg-green-500/20 border border-green-500/30 px-2 py-2 rounded-lg shadow-sm"><CheckCircle size={18}/> VALIDAR</button>
+                            ) : <div className="flex-1"></div>}
+                            <div className={`flex items-center justify-center gap-2 bg-black/5 px-2 py-2 rounded-lg flex-1 ${isScheduled ? 'opacity-50' : ''}`}><Clock size={20} className="text-black/50"/><input type="time" value={note.time} onChange={(e) => { updateNote(note.id, 'time', e.target.value); e.target.blur(); }} className="bg-transparent text-sm w-full"/></div>
+                        </div>
+                    </div>
+                </div>
+              );
+           })()}
+        </div>
+      )}
+
+      {/* 6. ALARM OVERLAY (z-100) */}
+      {ringingAlarm && (
           <div className="fixed inset-0 z-[100] bg-red-600 flex flex-col items-center justify-center animate-pulse">
             <div className="bg-black/90 p-12 rounded-3xl text-center border-4 border-white">
-              <h1 className="text-6xl font-bold mb-4">¡BUENOS DÍAS!</h1>
-              <p className="text-2xl text-gray-300 mb-8">
-                  {alarmType === 'radio' ? `Sonando: ${alarmStationName}` : 'Es hora de despertar'}
-              </p>
+              <h1 className="text-6xl font-bold mb-4 text-white">¡BUENOS DÍAS!</h1>
+              <p className="text-2xl text-gray-300 mb-8">{ringingAlarm.type === 'radio' ? `Sonando: ${ringingAlarm.station}` : 'Es hora de despertar'}</p>
               <button onClick={stopAlarm} className="px-12 py-6 bg-white text-black text-3xl font-bold rounded-full shadow-xl">DETENER</button>
             </div>
           </div>
-        )}
+      )}
 
-        <div className="absolute inset-0 z-0 bg-zinc-900">
-          {images.map((img, index) => (
-            <div key={index} className={`absolute inset-0 transition-opacity duration-1000 ${index === currentImageIndex ? 'opacity-100' : 'opacity-0'}`}>
-              <img src={img} alt="" className="absolute inset-0 w-full h-full object-cover blur-lg opacity-40 scale-105" />
-              <img src={img} alt="Fondo" className="absolute inset-0 w-full h-full object-contain z-10"/>
-            </div>
-          ))}
-          <div className="absolute inset-0 z-20 bg-gradient-to-r from-black/90 via-black/50 to-transparent" />
-        </div>
-
-        <div className="absolute top-0 right-0 p-4 z-50 flex items-center space-x-3 text-white w-full justify-end">
-            <button onClick={toggleManualBrightness} className={`p-2 rounded-full ${brightness < 50 ? 'bg-blue-600 text-white shadow-lg' : 'bg-black/50 hover:bg-black/70 backdrop-blur-sm'}`}>{brightness < 50 ? <Moon size={20} /> : <Sun size={20} />}</button>
-            <button onClick={() => setShowRadioModal(true)} className={`p-2 rounded-full ${radioPlaying ? 'bg-blue-600 text-white shadow-lg' : 'bg-black/50 hover:bg-black/70 backdrop-blur-sm'}`}>{radioPlaying ? <Signal size={20} className="animate-pulse"/> : <Radio size={20} />}</button>
-            <button onClick={() => setShowAlarmModal(true)} className={`flex items-center space-x-2 px-3 py-2 rounded-full ${alarmEnabled ? 'bg-yellow-500 text-black shadow-lg' : 'bg-black/50 hover:bg-black/70 backdrop-blur-sm'}`}>{alarmEnabled && <span>{alarmTime}</span>}<Bell size={20}/></button>
-            <button onClick={() => setShowSettings(true)} className="p-2 bg-black/50 hover:bg-black/70 rounded-full backdrop-blur-sm"><Settings size={20} /></button>
-            <button onClick={toggleFullscreen} className="ml-2 p-2 bg-black/50 hover:bg-black/70 rounded-full backdrop-blur-sm"><Maximize size={20} /></button>
-        </div>
-
-        {/* Modales */}
-        {showRadioModal && (
-          <div className="absolute inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-            <div className="bg-zinc-900 p-4 rounded-2xl w-full max-w-sm space-y-4 border border-zinc-700">
-              <div className="flex justify-between"><h2 className="text-xl font-bold">Radio</h2><button onClick={() => setShowRadioModal(false)}><X/></button></div>
-              <div className="flex items-center justify-between mb-2"><button onClick={fetchStationsData} className="text-xs flex items-center gap-1 text-blue-400"><RefreshCw size={12}/> Actualizar</button></div>
-              {radioError && <div className="text-xs text-amber-400 flex gap-2"><AlertTriangle size={14}/> Error de stream. Usa modo externo.</div>}
-              <div className="space-y-2 max-h-60 overflow-y-auto">
-                  {stations && stations.map((s, i) => (
-                    <button key={i} onClick={() => { toggleRadio(s); setShowRadioModal(false); }} className="w-full p-3 bg-zinc-800 rounded-xl flex items-center gap-3 hover:bg-zinc-700">
-                      <img src={s.logo} className="w-8 h-8 rounded bg-white/10 object-cover" alt=""/>
-                      <div className="text-left flex-1"><p className="font-bold text-sm">{s.name}</p></div>
-                      {s.forceExternal && <ExternalLink size={14} className="text-zinc-500"/>}
-                    </button>
-                  ))}
-              </div>
-              <div className="flex items-center gap-2 bg-zinc-800 p-2 rounded-xl">
-                  <Volume2 size={18} className="text-zinc-400"/>
-                  <input type="range" min="0" max="1" step="0.1" value={radioVolume} onChange={(e) => {setRadioVolume(parseFloat(e.target.value)); if(radioRef.current) radioRef.current.volume=parseFloat(e.target.value);}} className="w-full h-1 bg-zinc-600 rounded-lg cursor-pointer"/>
-              </div>
-              {(radioPlaying || radioError) && <button onClick={() => toggleRadio(null)} className="w-full py-3 bg-red-900/50 text-red-300 rounded-xl font-bold flex justify-center gap-2"><Square size={16} fill="currentColor"/> APAGAR</button>}
-            </div>
-          </div>
-        )}
-
-        {showSettings && (
-          <div className="absolute inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-            <div className="bg-zinc-900 p-4 rounded-2xl w-full max-w-sm space-y-4 border border-zinc-700 max-h-[90vh] overflow-y-auto">
-              <div className="flex justify-between"><h2 className="text-xl font-bold">Ajustes</h2><button onClick={() => setShowSettings(false)}><X/></button></div>
-              
-              <div className="bg-zinc-800 p-3 rounded-xl space-y-3">
-                  <div className="flex justify-between items-center"><span className="text-sm font-bold flex gap-2"><Moon size={16} className="text-blue-400"/> Modo Noche</span>
-                  <button onClick={() => saveSchedSettings(!schedEnabled, schedStart, schedEnd, dayBright, nightBright)} className={`w-10 h-5 rounded-full relative ${schedEnabled ? 'bg-green-600' : 'bg-zinc-600'}`}><span className={`absolute top-1 w-3 h-3 bg-white rounded-full transition-all ${schedEnabled ? 'left-6' : 'left-1'}`} /></button></div>
-                  {schedEnabled && (
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                        <div><label>Inicio</label><input type="time" value={schedStart} onChange={(e)=>saveSchedSettings(true,e.target.value,schedEnd,dayBright,nightBright)} className="w-full bg-zinc-900 p-1 rounded"/></div>
-                        <div><label>Fin</label><input type="time" value={schedEnd} onChange={(e)=>saveSchedSettings(true,schedStart,e.target.value,dayBright,nightBright)} className="w-full bg-zinc-900 p-1 rounded"/></div>
-                        <div className="col-span-2 space-y-1"><div className="flex justify-between"><span>Día</span><span>{dayBright}%</span></div><input type="range" min="10" max="100" value={dayBright} onChange={(e)=>saveSchedSettings(true,schedStart,schedEnd,parseInt(e.target.value),nightBright)} className="w-full h-1 bg-zinc-600"/></div>
-                        <div className="col-span-2 space-y-1"><div className="flex justify-between"><span>Noche</span><span>{nightBright}%</span></div><input type="range" min="0" max="100" value={nightBright} onChange={(e)=>saveSchedSettings(true,schedStart,schedEnd,dayBright,parseInt(e.target.value))} className="w-full h-1 bg-zinc-600"/></div>
-                    </div>
-                  )}
-              </div>
-
-              <div className="space-y-2">
-                  <label className="text-sm text-zinc-400 font-bold flex items-center space-x-2"><MapPin size={16}/> <span>Buscar Ubicación</span></label>
-                  <div className="flex space-x-2"><input type="text" value={searchQuery} onChange={(e)=>setSearchQuery(e.target.value)} placeholder="Ciudad o CP" className="flex-1 bg-zinc-800 text-white p-3 rounded-xl border border-zinc-600"/><button onClick={handleSearchLocation} disabled={isSearching} className="bg-blue-600 hover:bg-blue-500 p-3 rounded-xl text-white disabled:opacity-50">{isSearching ? <RefreshCw size={20} className="animate-spin"/> : <Search size={20}/>}</button></div>
-                  <button onClick={handleAutoDetectLocation} className="text-xs text-blue-400 underline flex gap-1 items-center"><Navigation size={10}/> Usar ubicación auto (WiFi)</button>
-              </div>
-
-              <div className="space-y-2 pt-2 border-t border-zinc-700">
-                  <button onClick={fetchBackgroundImages} disabled={isUpdatingImages} className={`w-full py-3 bg-zinc-800 hover:bg-zinc-700 rounded-xl flex items-center justify-center space-x-2 font-bold border border-zinc-600 ${isUpdatingImages ? 'opacity-70' : ''}`}><RefreshCw size={18} className={isUpdatingImages ? 'animate-spin' : ''} /> <span>{isUpdatingImages ? 'Actualizando...' : 'Recargar XML Fondos'}</span></button>
-                  {xmlStatusMsg && <div className={`text-xs text-center p-2 rounded-lg border ${xmlStatusMsg.includes("Error") ? 'bg-red-900/30 border-red-800 text-red-300' : 'bg-green-900/30 border-green-800 text-green-300'}`}>{xmlStatusMsg}</div>}
-              </div>
-              <button onClick={toggleImageSource} className={`w-full py-3 rounded-xl flex items-center justify-center space-x-2 font-bold transition-colors ${usingCustomImages ? 'bg-indigo-600 hover:bg-indigo-500 text-white' : 'bg-blue-600 hover:bg-blue-500 text-white'}`}>{usingCustomImages ? <><Layers size={18} /><span>Cambiar a Fotos Aleatorias</span></> : <><ImageIcon size={18} /><span>Usar Mis Fotos</span></>}</button>
-              {usingCustomImages && <div className="flex items-center justify-center space-x-2 text-xs text-zinc-400"><CheckCircle size={12} className="text-green-500" /><span>{customImages.length} fotos cargadas.</span></div>}
-              
-              <button onClick={() => fileInputRef.current?.click()} className="w-full py-3 bg-blue-600 rounded-xl flex items-center justify-center space-x-2 font-bold text-white"><ImageIcon size={18}/> <span>Subir Localmente</span></button>
-              <input type="file" multiple accept="image/*" className="hidden" ref={fileInputRef} onChange={handleImageUpload}/>
-
-              <button onClick={() => setShowSettings(false)} className="w-full py-3 mt-2 bg-green-600 hover:bg-green-500 rounded-xl text-white font-bold shadow-lg transition-transform active:scale-95">Aceptar</button>
-            </div>
-          </div>
-        )}
-
-        {/* --- LAYOUT FIJO: NUEVA ESTRUCTURA (TODO A LA IZQUIERDA) --- */}
-        <div className="relative z-10 flex flex-row h-full w-full p-8 pt-8 pb-2">
-          
-          {/* COLUMNA IZQUIERDA (Reloj + Widgets apilados) */}
-          <div className="w-5/12 flex flex-col justify-between mb-0 h-full">
-            
-            {/* 1. Reloj (Arriba, posición original intacta) */}
-            <div className="space-y-2">
-              <div className="space-y-2 -mt-6">
-                <h1 className="text-[10rem] font-bold tracking-tighter leading-none whitespace-nowrap">{time.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}</h1>
-                <div className="ml-2">
-                  <p className="text-3xl font-light text-gray-200 capitalize">{time.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-                  <p className="text-lg text-yellow-500/80 font-medium flex items-center space-x-2 mt-1"><Calendar size={16} /> <span>Semana {getWeekNumber(time)}</span></p>
-                </div>
-              </div>
+      {/* 7. CONTROLES Y MODALES (z-70) */}
+      <div className="absolute inset-0 w-full h-full flex items-center justify-center z-[70] pointer-events-none">
+          <div style={{ width: '1280px', height: '800px', transform: `scale(${scale})`, transformOrigin: 'center center' }} className="relative w-[1280px] h-[800px] flex-shrink-0">
+            <div className="absolute top-0 right-0 p-4 z-50 flex items-center space-x-3 text-white w-full justify-end pointer-events-auto">
+                <button onClick={toggleManualBrightness} className={`p-2 rounded-full ${brightness < 50 ? 'bg-blue-600 shadow-lg' : 'bg-black/50'}`}>{brightness < 50 ? <Moon size={20} /> : <Sun size={20} />}</button>
+                <button onClick={() => setShowRadioModal(true)} className={`p-2 rounded-full ${radioPlaying ? 'bg-blue-600 shadow-lg' : 'bg-black/50'}`}>{radioPlaying ? <Signal size={20} className="animate-pulse"/> : <Radio size={20} />}</button>
+                <button onClick={() => setShowAlarmModal(true)} className={`flex items-center space-x-2 px-3 py-2 rounded-full ${activeAlarmCount > 0 ? 'bg-yellow-500 text-black shadow-lg' : 'bg-black/50'}`}>{activeAlarmCount > 0 && <span>{nextAlarmTime}</span>}<Bell size={20}/></button>
+                <button onClick={() => setShowNotesModal(true)} className="p-2 bg-black/50 rounded-full relative"><StickyNote size={20} />{notes.length > 0 && <span className="absolute -top-1 -right-1 w-4 h-4 bg-yellow-500 rounded-full text-[10px] flex items-center justify-center text-black font-bold">{notes.length}</span>}</button>
+                <button onClick={() => setShowSettings(true)} className="p-2 bg-black/50 rounded-full"><Settings size={20} /></button>
+                <button onClick={toggleFullscreen} className="ml-2 p-2 bg-black/50 rounded-full"><Maximize size={20} /></button>
             </div>
 
-            {/* 2. Grupo de Widgets (Abajo, apilados: Radio -> Clima -> Pronóstico) */}
-            <div className="flex flex-col space-y-4 justify-end mt-auto">
-              
-              {/* Widget Radio (Aparece encima de Clima si está activo) */}
-              {currentStation && (
-                <div className="w-full max-w-sm h-20">
-                  <div className="bg-black/60 backdrop-blur-md p-3 rounded-2xl border border-white/10 flex items-center justify-between w-full h-full">
-                    <div className="flex items-center space-x-4 min-w-0 flex-1">
-                      <div className="relative flex-shrink-0"><img src={currentStation.logo} alt={currentStation.name} className="w-14 h-14 rounded-xl object-cover bg-white/10 shadow-lg" />{radioPlaying && !radioError && !currentStation.forceExternal && <div className="absolute inset-0 flex items-center justify-center"><div className="w-2 h-2 bg-blue-500 rounded-full absolute top-0 right-0 m-1"></div></div>}</div>
-                      <div className="flex flex-col overflow-hidden">
-                        {radioError ? <span className="text-xs font-bold text-amber-400 flex items-center space-x-1 truncate"><AlertTriangle size={12} /> <span>REQUIERE ACCIÓN</span></span> : <span className="text-[10px] text-blue-400 font-bold tracking-wider uppercase flex items-center space-x-1">{radioPlaying ? (currentStation.forceExternal ? <><ExternalLink size={10} /> <span>REPRODUCIENDO FUERA</span></> : <><Signal size={10} /> <span>EN VIVO</span></>) : <span className="text-zinc-500">PAUSADO</span>}</span>}
-                        <span className="text-lg font-bold text-white leading-tight truncate">{currentStation.name}</span>
-                        {radioError && <a href={currentStation.url} target="_blank" rel="noopener noreferrer" className="text-xs text-amber-300 hover:underline flex items-center space-x-1 mt-1"><ExternalLink size={10} /> <span>Abrir Externamente</span></a>}
-                      </div>
-                    </div>
-                    
-                    {/* Vúmetro entre texto y botones (Solo renderiza si vizLevels está listo) */}
-                    {vizLevels && (
-                      <div className="flex items-end gap-1 h-8 mx-4" aria-hidden="true">
-                        {vizLevels.map((level, idx) => (
-                          <div 
-                            key={idx} 
-                            className="w-1.5 bg-green-400 rounded-t transition-all duration-150 ease-out" 
-                            style={{ height: `${level}%` }} 
-                          />
+            <div className="pointer-events-auto">
+              {showRadioModal && (
+                <div className="absolute inset-0 bg-black/80 flex items-center justify-center p-4" style={{ zIndex: 9999 }}>
+                  <div className="bg-zinc-900 p-4 rounded-2xl w-full max-w-sm border border-zinc-700">
+                    <div className="flex justify-between"><h2 className="text-xl font-bold text-white">Radio</h2><button onClick={() => setShowRadioModal(false)} className="text-white"><X/></button></div>
+                    <div className="flex items-center justify-between mb-2"><button onClick={fetchStationsData} disabled={isUpdatingRadios} className="text-xs flex items-center gap-1 text-blue-400"><RefreshCw size={12} className={isUpdatingRadios ? "animate-spin" : ""} /> Actualizar</button></div>
+                    <div className="space-y-2 max-h-60 overflow-y-auto">
+                        {stations.map((s, i) => (
+                          <button key={i} onClick={() => { toggleRadio(s); setShowRadioModal(false); }} className="w-full p-3 bg-zinc-800 rounded-xl flex items-center gap-3 text-white hover:bg-zinc-700">
+                            <img src={s.logo} className="w-8 h-8 rounded bg-white/10 object-cover" alt="" />
+                            <div className="text-left flex-1"><p className="font-bold text-sm">{s.name}</p></div>
+                            {s.forceExternal && <ExternalLink size={14} className="text-zinc-500"/>}
+                          </button>
                         ))}
-                      </div>
-                    )}
+                    </div>
+                    {(radioPlaying || radioError) && <button onClick={() => toggleRadio(null)} className="w-full py-3 bg-red-900/50 text-red-300 rounded-xl font-bold flex justify-center gap-2 mt-2"><Square size={16} fill="currentColor"/> APAGAR</button>}
+                  </div>
+                </div>
+              )}
 
-                    <div className="flex items-center space-x-2 pl-2">
-                      {!radioError && !currentStation.forceExternal && <button onClick={() => toggleRadio(currentStation)} className="p-3 bg-white/10 rounded-full text-white">{radioPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}</button>}
-                      <button onClick={() => toggleRadio(null)} className="p-3 bg-red-900/30 text-red-400 rounded-full border border-red-500/20"><Power size={20} /></button>
+              {showSettings && (
+                <div className="absolute inset-0 bg-black/80 flex items-center justify-center p-4" style={{ zIndex: 9999 }}>
+                  <div className="bg-zinc-900 p-4 rounded-2xl w-full max-w-sm border border-zinc-700 text-white">
+                    <div className="flex justify-between"><h2 className="text-xl font-bold">Ajustes</h2><button onClick={() => setShowSettings(false)}><X/></button></div>
+                    <div className="bg-zinc-800 p-3 rounded-xl space-y-3 mt-4">
+                        <div className="flex justify-between items-center"><span className="text-sm font-bold flex gap-2"><Moon size={16} className="text-blue-400"/> Modo Noche</span>
+                        <button onClick={() => saveSchedSettings(!schedEnabled, schedStart, schedEnd, dayBright, nightBright)} className={`w-10 h-5 rounded-full relative ${schedEnabled ? 'bg-green-600' : 'bg-zinc-600'}`}><span className={`absolute top-1 w-3 h-3 bg-white rounded-full transition-all ${schedEnabled ? 'left-6' : 'left-1'}`} /></button></div>
+                    </div>
+                    <div className="space-y-2 mt-4">
+                        <label className="text-sm text-zinc-400 font-bold flex items-center space-x-2"><MapPin size={16}/> <span>Ubicación</span></label>
+                        <div className="flex space-x-2"><input type="text" value={searchQuery} onChange={(e)=>setSearchQuery(e.target.value)} placeholder="Ciudad o CP" className="flex-1 bg-zinc-800 text-white p-3 rounded-xl border border-zinc-600"/><button onClick={handleSearchLocation} disabled={isSearching} className="bg-blue-600 p-3 rounded-xl text-white"><Search size={20}/></button></div>
+                        <button onClick={handleAutoDetectLocation} disabled={isSearching} className="text-xs text-blue-400 underline flex gap-1 items-center">Usar ubicación auto (WiFi)</button>
+                    </div>
+
+                    <div className="space-y-2 mt-4 pt-4 border-t border-zinc-700">
+                        <button onClick={fetchBackgroundImages} disabled={isUpdatingImages} className={`w-full py-3 bg-zinc-800 hover:bg-zinc-700 rounded-xl flex items-center justify-center space-x-2 font-bold border border-zinc-600 ${isUpdatingImages ? 'opacity-70' : ''}`}><RefreshCw size={18} className={isUpdatingImages ? 'animate-spin' : ''} /> <span>{isUpdatingImages ? 'Actualizando...' : 'Recargar XML Fondos'}</span></button>
+                        {xmlStatusMsg && <div className={`text-xs text-center p-2 rounded-lg border ${xmlStatusMsg.includes("Error") ? 'bg-red-900/30 border-red-800 text-red-300' : 'bg-green-900/30 border-green-800 text-green-300'}`}>{xmlStatusMsg}</div>}
+                    </div>
+                    <button onClick={toggleImageSource} className={`w-full py-3 mt-2 rounded-xl flex items-center justify-center space-x-2 font-bold transition-colors ${usingCustomImages ? 'bg-indigo-600 hover:bg-indigo-500 text-white' : 'bg-blue-600 hover:bg-blue-500 text-white'}`}>{usingCustomImages ? <><Layers size={18} /><span>Cambiar a Fotos Aleatorias</span></> : <><ImageIcon size={18} /><span>Usar Mis Fotos</span></>}</button>
+                    {usingCustomImages && <div className="flex items-center justify-center space-x-2 text-xs text-zinc-400 mt-1"><CheckCircle size={12} className="text-green-500" /><span>{customImages.length} fotos cargadas.</span></div>}
+                    
+                    <button onClick={() => fileInputRef.current?.click()} className="w-full py-3 mt-2 bg-blue-600 rounded-xl flex items-center justify-center space-x-2 font-bold text-white"><ImageIcon size={18}/> <span>Subir Localmente</span></button>
+                    <input type="file" multiple accept="image/*" className="hidden" ref={fileInputRef} onChange={handleImageUpload}/>
+
+                    <button onClick={() => setShowSettings(false)} className="w-full py-3 mt-4 bg-green-600 hover:bg-green-500 rounded-xl text-white font-bold shadow-lg transition-transform active:scale-95">Aceptar</button>
+                  </div>
+                </div>
+              )}
+
+              {showNotesModal && (
+                <div className="absolute inset-0 bg-black/80 flex items-center justify-center p-4" style={{ zIndex: 9999 }}>
+                  {/* Marco de Madera (COLOR PLANO) */}
+                  <div className="rounded-xl w-full max-w-5xl h-[85vh] flex flex-col shadow-2xl relative overflow-hidden border-4 border-[#5c4033] bg-[#8B4513]">
+                    {/* Superficie de Corcho (COLOR PLANO con sombra interna) */}
+                    <div className="flex-1 m-3 md:m-5 rounded shadow-[inset_0_0_20px_rgba(0,0,0,0.5)] flex flex-col relative overflow-hidden bg-[#D2B48C]">
+                        {/* Header dentro del corcho */}
+                        <div className="flex justify-between items-center p-4 z-10 bg-black/10 backdrop-blur-[1px]">
+                            <h2 className="text-2xl font-bold flex items-center gap-2 text-slate-800 drop-shadow-md font-serif">
+                                <StickyNote size={28} className="text-slate-800"/> 
+                                Tablón de Anuncios
+                            </h2>
+                            <div className="flex gap-2">
+                                <button onClick={addNote} className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded shadow-lg font-bold flex items-center gap-2 border-2 border-white/20 transform hover:-translate-y-0.5 transition-transform"><Plus size={18}/> Pegar Nota</button>
+                                <button onClick={() => setShowNotesModal(false)} className="bg-red-600/80 hover:bg-red-600 text-white p-2 rounded shadow-lg border-2 border-white/20"><X size={24}/></button>
+                            </div>
+                        </div>
+                        
+                        {/* Grid de Post-its (VISTA PREVIA DE SOLO LECTURA) */}
+                        <div className="flex-1 overflow-y-auto flex flex-wrap content-start p-8 pb-20">
+                            {notes.length === 0 && (
+                                <div className="w-full flex flex-col items-center justify-center text-slate-600/50 mt-20">
+                                    <StickyNote size={80} className="mb-4 opacity-50"/>
+                                    <p className="text-2xl font-serif font-bold opacity-70">El tablón está vacío</p>
+                                    <p className="text-lg opacity-60">Usa el botón "Pegar Nota" para empezar</p>
+                                </div>
+                            )}
+                            {notes.map((note) => (
+                                <div 
+                                    key={note.id} 
+                                    onClick={() => setEditingNoteId(note.id)} // CLIC PARA ABRIR EDITOR
+                                    className={`relative group ${NOTE_COLORS.find(c => c.name === note.color)?.bg || 'bg-yellow-200'} p-4 shadow-md m-3 w-48 h-48 flex flex-col cursor-pointer hover:shadow-2xl rotate-1 hover:rotate-0`}
+                                >
+                                    {/* Chincheta visual */}
+                                    <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 w-4 h-4 rounded-full bg-red-600 shadow-md z-30 border border-black/20"></div>
+
+                                    {/* Texto truncado para vista previa */}
+                                    <p className={`font-serif text-lg leading-snug ${NOTE_COLORS.find(c => c.name === note.color)?.text || 'text-yellow-900'} overflow-hidden line-clamp-5 pointer-events-none mt-2`}>
+                                        {note.text || "Nota vacía..."}
+                                    </p>
+                                    
+                                    {/* Indicadores */}
+                                    <div className="mt-auto flex justify-between items-center text-[10px] text-black/50 font-bold uppercase pt-2 border-t border-black/10">
+                                        <span>{note.time ? `${note.time}` : ''}</span>
+                                        {note.date && <Calendar size={12}/>}
+                                    </div>
+                                    
+                                    {/* Overlay de "Editar" al pasar el ratón */}
+                                    <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-sm z-20">
+                                        <span className="bg-white/90 px-3 py-1 rounded-full text-sm font-bold text-black flex items-center gap-1 shadow-lg transform -rotate-1"><Edit3 size={14}/> Editar</span>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* Widget Clima Actual (Encima de Pronóstico) */}
-              <div className="bg-white/10 backdrop-blur-md p-4 rounded-3xl border border-white/10 shadow-xl w-full max-w-sm h-52 flex flex-col justify-center">
-                {loading ? <div className="h-full flex items-center justify-center"><p>Cargando...</p></div> : error ? <div className="h-full flex items-center justify-center text-red-300"><p>{error}</p></div> : (
-                  <>
-                    <h3 className="text-[15px] font-bold uppercase text-gray-300 mb-2 border-b border-white/10 pb-2 flex-shrink-0">EL TIEMPO EN {locationName.toUpperCase()}</h3>
-                    <div className="flex items-center justify-between w-full flex-grow">
-                      <div className="flex flex-col justify-center">
-                        <div className="flex items-center space-x-4"><span className="text-5xl font-semibold tracking-tighter">{weather.current.temp}°</span><div className="flex flex-col space-y-1"><span className="flex items-center text-red-300 text-base font-bold"><ArrowUp size={16} className="mr-1"/>{weather.current.max}°</span><span className="flex items-center text-blue-300 text-base font-bold"><ArrowDown size={16} className="mr-1"/>{weather.current.min}°</span></div></div>
-                      </div>
-                      <div className="flex flex-col items-center justify-center px-2"><Gauge size={32} className="text-green-400 mb-1 opacity-80"/><span className="text-xl font-bold text-green-100">{weather.current.pressure} <span className="text-sm">hPa</span></span></div>
-                      <div className="flex flex-col items-center mr-2"><MainWeatherIcon code={weather.current.code} className="w-10 h-10 text-yellow-400 mb-2" /><span className="block text-xs text-gray-300 font-medium text-center mb-1">{weather.current.condition}</span></div>
-                    </div>
-                    <div className="flex space-x-4 mt-4 w-full">
-                      <div className="flex-1 flex items-center justify-center space-x-3 bg-black/20 p-3 rounded-2xl">
-                        <Droplets className="text-blue-400 w-8 h-8" />
-                        <div>
-                          <p className="text-xs text-gray-400 uppercase tracking-wider">Humedad</p>
-                          <p className="text-2xl font-bold">{weather.current.humidity}<span className="text-sm font-normal">%</span></p>
+              {showAlarmModal && (
+                <div className="absolute inset-0 bg-black/80 flex items-center justify-center p-4" style={{ zIndex: 9999 }}>
+                  <div className="bg-zinc-900 p-6 rounded-2xl w-full max-w-sm border border-zinc-700 shadow-2xl text-white flex flex-col max-h-[90vh]">
+                    <div className="flex justify-between mb-4"><h2 className="text-xl font-bold flex items-center gap-2"><Bell size={20}/> Alarmas</h2><button onClick={() => setShowAlarmModal(false)}><X/></button></div>
+                    <div className="flex-1 overflow-y-auto space-y-3 mb-4 pr-1">
+                      {alarms.map((alarm) => (
+                        <div key={alarm.id} className={`bg-zinc-800 p-3 rounded-xl border ${alarm.enabled ? 'border-yellow-500' : 'border-zinc-700'}`}>
+                           <div className="flex items-center justify-between mb-3">
+                              <input type="time" value={alarm.time} onChange={(e) => updateAlarm(alarm.id, 'time', e.target.value)} className="bg-transparent text-3xl font-bold focus:outline-none cursor-pointer"/>
+                              <div className="flex items-center gap-2">
+                                <button onClick={() => updateAlarm(alarm.id, 'enabled', !alarm.enabled)} className={`w-10 h-6 rounded-full relative ${alarm.enabled ? 'bg-green-500' : 'bg-zinc-600'}`}><span className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${alarm.enabled ? 'left-5' : 'left-1'}`} /></button>
+                                <button onClick={() => deleteAlarm(alarm.id)} className="p-2 text-red-400 rounded-full"><Trash2 size={16}/></button>
+                              </div>
+                           </div>
                         </div>
-                      </div>
-                      <div className="flex-1 flex items-center justify-center space-x-3 bg-black/20 p-3 rounded-2xl">
-                        <Wind className="text-gray-400 w-8 h-8" />
-                        <div>
-                          <p className="text-xs text-gray-400 uppercase tracking-wider">Viento</p>
-                          <p className="text-2xl font-bold">{weather.current.wind} <span className="text-sm font-normal">km/h</span></p>
-                        </div>
-                      </div>
+                      ))}
                     </div>
-                  </>
-                )}
-              </div>
-
-              {/* Widget Pronóstico (Abajo del todo) */}
-              {!loading && weather && (
-                <div className="bg-black/40 backdrop-blur-md p-3 rounded-3xl border border-white/5 shadow-2xl w-full max-w-md h-40 flex flex-col">
-                  <h3 className="text-[15px] font-bold uppercase text-gray-300 mb-1 border-b border-white/10 pb-2 flex-shrink-0">PRONÓSTICO 7 DÍAS PARA {locationName.toUpperCase()}</h3>
-                  <div className="flex overflow-x-auto pb-2 scrollbar-hide justify-between space-x-4 flex-grow items-center">
-                    {weather.forecast.map((day, idx) => (
-                      <div key={idx} className="flex flex-col items-center space-y-1 min-w-[50px] flex-shrink-0"><span className="text-gray-300 capitalize text-xs font-medium">{day.day}</span><WeatherIcon type={day.icon} className="w-6 h-6 text-white" /><span className="text-lg font-bold">{day.temp}°</span></div>
-                    ))}
+                    <button onClick={addAlarm} className="w-full py-3 rounded-xl font-bold bg-blue-600 flex items-center justify-center gap-2 shadow-lg"><Plus size={20} /> AÑADIR ALARMA</button>
                   </div>
                 </div>
               )}
-
             </div>
           </div>
-
-          {/* COLUMNA DERECHA (Vacía para ver la foto) */}
-          <div className="w-7/12 h-full">
-             {/* Espacio libre para la foto */}
-          </div>
-        </div>
-
       </div>
     </div>
   );
